@@ -1,0 +1,26 @@
+# Gizli bilgiler: repoya asla girmez
+.env
+*.key
+*.pem
+secrets/
+config/**/passwd
+config/**/*.passwd
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editör ve sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Teslim paketi ve büyük dosyalar
+BA_2026_2027_grup*.zip
+*.tar
+*.qcow2
+*.vdi
+*.vmdk

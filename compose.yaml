@@ -1,0 +1,122 @@
+# Akıllı Kampüs Ağı - Grup 4 (g04)
+# İlk iskelet (T05). Yerinde çalışan servisler: proxy (Caddy) ve broker (Mosquitto),
+# ayarları henüz varsayılan. Diğerleri GEÇİCİ yer tutucudur: ağ üyeliğini ve erişim
+# yasaklarını bugünden test edebilmek için python imajıyla ayağa kalkarlar.
+# Her sahip kendi kodu hazır olunca "image + command" satırlarını "build:" ile değiştirir.
+
+name: g04-kampus
+
+x-python-placeholder: &python-placeholder
+  # Sabit sürüm + digest (latest yasak)
+  image: python:3.14.11-slim-trixie@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+  command: ["sleep", "infinity"]
+  init: true
+  restart: unless-stopped
+
+networks:
+  users:
+    ipam:
+      config:
+        - subnet: 10.77.10.0/24
+  devices:
+    ipam:
+      config:
+        - subnet: 10.77.20.0/24
+  backend:
+    internal: true          # dış dünyaya çıkışı yok (ödev şartı)
+    ipam:
+      config:
+        - subnet: 10.77.30.0/24
+
+services:
+  # ---------- web katmanı ----------
+  proxy:                     # Sahibi: Elif (T07). Caddyfile config/caddy/ altına gelecek.
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    # Caddyfile hazır olunca açılacak:
+    # volumes:
+    #   - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    #   - caddy_data:/data
+    # İsteğe bağlı tarayıcı gösterimi, yalnız yerel makineye:
+    # ports:
+    #   - "127.0.0.1:8443:443"
+    networks:
+      users:
+        ipv4_address: 10.77.10.10
+        aliases:
+          - portal.g04.test
+      backend:
+        ipv4_address: 10.77.30.10
+
+  app1:                      # Sahibi: Elif (T06). GEÇİCİ: 8080'de basit HTTP sunucusu.
+    <<: *python-placeholder
+    command: ["python", "-m", "http.server", "8080"]
+    hostname: app1
+    networks:
+      backend:
+        ipv4_address: 10.77.30.21
+
+  app2:                      # Sahibi: Elif (T06). GEÇİCİ: 8080'de basit HTTP sunucusu.
+    <<: *python-placeholder
+    command: ["python", "-m", "http.server", "8080"]
+    hostname: app2
+    networks:
+      backend:
+        ipv4_address: 10.77.30.22
+
+  # ---------- IoT katmanı ----------
+  broker:                    # Sahibi: Altyn (T08). mosquitto.conf, ACL ve TLS config/mosquitto/ altına gelecek.
+    image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
+    restart: unless-stopped
+    # Ayarlar hazır olunca açılacak (ana makine portu AÇILMAZ):
+    # volumes:
+    #   - ./config/mosquitto:/mosquitto/config:ro
+    networks:
+      devices:
+        ipv4_address: 10.77.20.10
+      backend:
+        ipv4_address: 10.77.30.30
+
+  sensor1:                   # Sahibi: Altyn (T09). GEÇİCİ yer tutucu.
+    <<: *python-placeholder
+    hostname: sensor1
+    cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
+    networks:
+      devices:
+        ipv4_address: 10.77.20.21
+
+  sensor2:                   # Sahibi: Altyn (T09). GEÇİCİ yer tutucu.
+    <<: *python-placeholder
+    hostname: sensor2
+    cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
+    networks:
+      devices:
+        ipv4_address: 10.77.20.22
+
+  collector:                 # Sahibi: Altyn (T10). GEÇİCİ yer tutucu.
+    <<: *python-placeholder
+    hostname: collector
+    # volumes:
+    #   - ./results/raw:/data
+    networks:
+      backend:
+        ipv4_address: 10.77.30.40
+
+  # ---------- test istemcileri ----------
+  client1:                   # Sahibi: Büşra (T11). GEÇİCİ; client imajı (dig, curl, tcpdump...) gelince build edilecek.
+    <<: *python-placeholder
+    hostname: client1
+    cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
+    networks:
+      users:
+        ipv4_address: 10.77.10.21
+
+  client2:                   # Sahibi: Büşra (T11). GEÇİCİ yer tutucu.
+    <<: *python-placeholder
+    hostname: client2
+    networks:
+      users:
+        ipv4_address: 10.77.10.22
+
+# volumes:
+#   caddy_data:
