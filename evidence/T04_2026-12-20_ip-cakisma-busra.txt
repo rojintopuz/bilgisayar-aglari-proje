@@ -1,0 +1,5 @@
+## ip route
+10.77.10.0/24 dev br-5eeb17091af9 proto kernel scope link src 10.77.10.1 
+10.77.30.0/24 dev br-bf16bfb2ed75 proto kernel scope link src 10.77.30.1 
+## docker ağları (g04 dışı)
+çakışma yok
