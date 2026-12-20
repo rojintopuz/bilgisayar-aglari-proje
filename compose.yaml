@@ -48,17 +48,25 @@ services:
       backend:
         ipv4_address: 10.77.30.10
 
-  app1:                      # Sahibi: Elif (T06). GEÇİCİ: 8080'de basit HTTP sunucusu.
-    <<: *python-placeholder
-    command: ["python", "-m", "http.server", "8080"]
+  app1:                      # Sahibi: Elif (T06). Web uygulamasi: src/app/
+    build: ./src/app
+    image: g04-web:1.0
+    init: true
+    restart: unless-stopped
+    environment:
+      INSTANCE_ID: app1
     hostname: app1
     networks:
       backend:
         ipv4_address: 10.77.30.21
 
-  app2:                      # Sahibi: Elif (T06). GEÇİCİ: 8080'de basit HTTP sunucusu.
-    <<: *python-placeholder
-    command: ["python", "-m", "http.server", "8080"]
+  app2:                      # Sahibi: Elif (T06). Web uygulamasi: src/app/
+    build: ./src/app
+    image: g04-web:1.0
+    init: true
+    restart: unless-stopped
+    environment:
+      INSTANCE_ID: app2
     hostname: app2
     networks:
       backend:
