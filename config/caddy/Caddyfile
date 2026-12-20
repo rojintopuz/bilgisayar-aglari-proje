@@ -1,0 +1,38 @@
+# Akilli Kampus Portali - Caddy (T07, Grup 4)
+{
+	# Konteyner icinde: yerel CA'yi sistem deposuna kurmaya calisma
+	skip_install_trust
+}
+
+portal.g04.test {
+	# Yerel CA ile HTTPS (istemciler root.crt ile --cacert dogrular)
+	tls internal
+
+	reverse_proxy app1:8080 app2:8080 {
+		# Yuk dagitimi: sirayla app1, app2
+		lb_policy round_robin
+		# Bir ornek cevap vermezse 2 sn boyunca digerini dene
+		lb_try_duration 2s
+		lb_try_interval 250ms
+
+		# Aktif saglik kontrolu
+		health_uri /health
+		health_interval 2s
+		health_timeout 1s
+		health_status 200
+
+		# Pasif kontrol: hata veren ornegi 10 sn devre disi birak
+		fail_duration 10s
+
+		transport http {
+			# Kapali konteynere baglanirken uzun bekleme
+			dial_timeout 500ms
+		}
+	}
+
+	# Proxy logu (kesinti analizi icin)
+	log {
+		output stdout
+		format json
+	}
+}
