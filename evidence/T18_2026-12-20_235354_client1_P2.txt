@@ -1,0 +1,17 @@
+# T18 netem | servis=client1 profil=P2 arayuz=eth0 hedef=10.77.10.10 zaman=2026-12-20_235354
+## 1) Eski kural siliniyor
+qdisc noqueue 0: root refcnt 2 
+## 2) Önce ping
+--- 10.77.10.10 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 1866ms
+rtt min/avg/max/mdev = 0.051/0.131/0.182/0.036 ms
+## 3) Profil uygulanıyor
+tc qdisc add dev eth0 root netem delay 50ms loss 1%
+## 4) qdisc kaydı
+qdisc netem 8002: root refcnt 13 limit 1000 delay 50ms loss 1% seed 13206679184963789066
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+## 5) Sonra ping
+--- 10.77.10.10 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 1805ms
+rtt min/avg/max/mdev = 50.248/50.272/50.319/0.022 ms
