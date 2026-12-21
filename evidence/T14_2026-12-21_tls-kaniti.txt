@@ -1,0 +1,49 @@
+T14 TLS kaniti - Grup 4 - 2026-12-21T16:53:34Z - istemci: client1
+# DNS: portal.g04.test proxy'ye cozuluyor
+
+$ dig +short portal.g04.test
+10.77.10.10
+[cikis kodu: 0]
+
+# /health, yerel CA ile dogrulanarak (curl -k KULLANILMADI)
+
+$ curl -sS -i --cacert /tmp/g04-ca.crt https://portal.g04.test/health
+HTTP/2 200 
+alt-svc: h3=":443"; ma=2592000
+content-type: application/json; charset=utf-8
+date: Mon, 21 Dec 2026 16:53:34 GMT
+server: BaseHTTP/0.6 Python/3.14.11
+via: 1.0 Caddy
+x-instance-id: app2
+content-length: 36
+
+{"status": "ok", "instance": "app2"}[cikis kodu: 0]
+
+# Iki ornek cevabi: istekler app1/app2 arasinda dagiliyor
+
+$ curl -sS --cacert /tmp/g04-ca.crt https://portal.g04.test/
+{"service": "Akıllı Kampüs Portalı (g04)", "instance": "app1"}[cikis kodu: 0]
+
+$ curl -sS --cacert /tmp/g04-ca.crt https://portal.g04.test/
+{"service": "Akıllı Kampüs Portalı (g04)", "instance": "app2"}[cikis kodu: 0]
+
+$ curl -sS --cacert /tmp/g04-ca.crt https://portal.g04.test/
+{"service": "Akıllı Kampüs Portalı (g04)", "instance": "app1"}[cikis kodu: 0]
+
+$ curl -sS --cacert /tmp/g04-ca.crt https://portal.g04.test/
+{"service": "Akıllı Kampüs Portalı (g04)", "instance": "app2"}[cikis kodu: 0]
+
+# Negatif test: CA verilmezse dogrulama BASARISIZ olmali
+
+$ curl -sS https://portal.g04.test/health
+[cikis kodu: 60]
+
+# Sertifika zinciri (openssl)
+$ openssl s_client -connect portal.g04.test:443 -servername portal.g04.test -CAfile /tmp/g04-ca.crt
+subject=
+issuer=CN=Caddy Local Authority - ECC Intermediate
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Protocol: TLSv1.3
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
