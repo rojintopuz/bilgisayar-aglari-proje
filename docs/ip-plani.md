@@ -25,7 +25,7 @@ docker network ls
 | Üye | Sonuç |
 |---|---|
 | Rojin | çakışma yok (19 Ara 2026, Ubuntu 24.04; servisler kapalıyken 10.77 rotası yok, VPN yok, yerel ağ 10.94.0.0/18) |
-| Elif | |
+| Elif | çakışma yok (21 Ara 2026, Ubuntu 26.04 VirtualBox VM; servisler kapalıyken 10.77 rotası yok, VPN yok, yerel ağ 10.0.2.0/24 NAT) |
 | Altyn | |
 | Büşra | |
 | Eylem | |
