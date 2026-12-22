@@ -111,16 +111,22 @@ services:
         ipv4_address: 10.77.30.40
 
   # ---------- test istemcileri ----------
-  client1:                   # Sahibi: Büşra (T11). GEÇİCİ; client imajı (dig, curl, tcpdump...) gelince build edilecek.
-    <<: *python-placeholder
+  client1:                   # Sahibi: Büşra (T11). dig, curl, openssl, tcpdump, iproute2, ping, mosquitto istemcisi
+    build: ./src/client
+    image: g04-client:1.0
+    init: true
+    restart: unless-stopped
     hostname: client1
     cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
     networks:
       users:
         ipv4_address: 10.77.10.21
 
-  client2:                   # Sahibi: Büşra (T11). GEÇİCİ yer tutucu.
-    <<: *python-placeholder
+  client2:                   # Sahibi: Büşra (T11). NET_ADMIN verilmez.
+    build: ./src/client
+    image: g04-client:1.0
+    init: true
+    restart: unless-stopped
     hostname: client2
     networks:
       users:
