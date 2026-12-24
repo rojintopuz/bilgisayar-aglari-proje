@@ -81,9 +81,62 @@ Tüm iş 30 Aralık'ta biter, 31 Aralık yalnız paketleme ve beklenmeyen sorunl
 
 ## Kurulum ve çalıştırma
 
-Bu bölüm `compose.yaml` ve betikler hazır olduğunda doldurulacak (T05, T27). Hedef: temiz proje durumundan tek bir belgelenmiş komutla tüm servislerin açılması.
+### Gereksinimler
 
-Gereksinimler: Linux (Windows/macOS kullananlar Linux sanal makinesi), Docker Engine ve Docker Compose. Başlangıç hedefi 4 sanal CPU, 6 GB RAM, 20 GB boş alan. İlk imaj indirme internet gerektirir.
+- Linux (Windows veya macOS kullananlar Linux sanal makinesi kullanır). Ekipte Ubuntu 24.04 ve 26.04 ile denendi.
+- Docker Engine ve Docker Compose
+- Python 3 (ölçüm ve deney betikleri için)
+- Önerilen kaynak: 4 sanal CPU, 6 GB RAM, 20 GB boş alan. İlk imaj indirme internet gerektirir.
+- 10.77.0.0/16 aralığı makinede başka bir ağla çakışmamalı:
+
+```bash
+ip route | grep -E '10\.77\.' || echo "çakışma yok"
+```
+
+### 1. Repoyu indir
+
+```bash
+git clone <repo-adresi> bilgisayar-aglari-proje
+cd bilgisayar-aglari-proje
+cp .env.example .env
+```
+
+`.env` dosyasını kendi değerlerinle doldur. Bu dosya repoya girmez.
+
+### 2. Başlat
+
+```bash
+./scripts/start.sh
+```
+
+Betik önce `docker compose config --quiet` ile yapılandırmayı denetler, sonra `docker compose up -d --build` ile imajları kurup tüm servisleri açar ve `docker compose ps` ile durumlarını gösterir.
+
+### 3. Doğrula
+
+```bash
+docker compose ps
+```
+
+Tüm servisler çalışıyor görünmeli. Ağ ayrımı ve TLS kanıtı için:
+
+```bash
+./scripts/ag-kaniti.sh
+./scripts/t14-tls-kaniti.sh
+```
+
+### 4. Durdur ve temizle
+
+```bash
+./scripts/stop.sh    # servisleri durdurur
+./scripts/clean.sh   # ortamı temizler
+```
+
+### Sık karşılaşılan sorunlar
+
+- **`permission denied` (Docker):** kullanıcını docker grubuna ekle, sonra oturumu kapatıp aç: `sudo usermod -aG docker $USER`
+- **Betik çalışmıyor:** çalıştırma izni ver: `chmod +x scripts/*.sh`
+- **Yapılandırma hatası:** `docker compose config` hatanın satırını gösterir.
+- **10.77 çakışması:** VPN'i kapat ya da çakışan ağı kaldır, sonra yeniden başlat.
 
 ## Katkı kuralları
 
