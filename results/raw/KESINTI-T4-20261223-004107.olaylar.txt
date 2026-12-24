@@ -1,0 +1,9 @@
+deney: KESINTI-T4-20261223-004107
+2026-12-22T21:41:37.677+00:00 docker compose stop app1: 30.05. sn basladi, 48.55. sn bitti
+2026-12-22T21:42:08.488+00:00 docker compose start app1: 60.86. sn basladi, 61.38. sn bitti
+basarili istek: 89/90 (%98.9)
+basarisiz istek: 1, saniyeleri: ['30.006']
+0-30 sn: app1=15 app2=15
+30-60 sn: app1=1 app2=28
+60-90 sn: app1=14 app2=16
+app1'in donusu: 62.7. sn (baslatma komutundan 1.9 sn sonra)
