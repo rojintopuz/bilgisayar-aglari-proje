@@ -66,8 +66,8 @@ Tüm iş 30 Aralık'ta biter, 31 Aralık yalnız paketleme ve beklenmeyen sorunl
 ```
 .
 ├── README.md             # Bu dosya; son halinde kurulum, çalıştırma, durdurma, temizleme
-├── compose.yaml          # Tüm servisler ve üç ağ (eklenecek)
-├── .env.example          # Örnek ortam değişkenleri; gerçek .env repoya girmez (eklenecek)
+├── compose.yaml          # Tüm servisler ve üç ağ 
+├── .env.example          # Örnek ortam değişkenleri; gerçek .env repoya girmez
 ├── config/               # Caddy, Mosquitto (ACL, TLS) ve diğer servis ayarları
 ├── src/                  # Web uygulaması, sensör ve collector kaynak kodu
 ├── scripts/              # Başlat/durdur/temizle, ağ profili (netem), ölçüm, kesinti ve analiz betikleri
@@ -96,7 +96,7 @@ ip route | grep -E '10\.77\.' || echo "çakışma yok"
 ### 1. Repoyu indir
 
 ```bash
-git clone <repo-adresi> bilgisayar-aglari-proje
+git clone https://github.com/rojintopuz/bilgisayar-aglari-proje.git
 cd bilgisayar-aglari-proje
 cp .env.example .env
 ```
@@ -117,19 +117,35 @@ Betik önce `docker compose config --quiet` ile yapılandırmayı denetler, sonr
 docker compose ps
 ```
 
-Tüm servisler çalışıyor görünmeli. Ağ ayrımı ve TLS kanıtı için:
+Tüm servisler çalışıyor görünmeli.
+
+Ağ ayrımı kanıtı (çıktı `evidence/` altına kaydedilir):
 
 ```bash
 ./scripts/ag-kaniti.sh
-./scripts/t14-tls-kaniti.sh
 ```
+
+Pozitif kontrollerde `BAGLANDI`, yasaklarda `BASARISIZ` yazmalı. `TEST CALISMADI` çıkarsa sonuç kanıt sayılmaz.
+
+TLS kanıtı client1 içinde çalışır. Önce Caddy'nin yerel CA sertifikası (özel anahtar değil) client1'e kopyalanır:
+
+```bash
+docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt /tmp/g04-ca.crt
+docker compose cp /tmp/g04-ca.crt client1:/tmp/g04-ca.crt
+docker compose exec -T client1 sh < scripts/t14-tls-kaniti.sh
+```
+
+CA ile yapılan istekler başarılı olmalı. CA verilmeyen negatif testin hata vermesi (çıkış kodu 60) beklenen sonuçtur.
 
 ### 4. Durdur ve temizle
 
 ```bash
-./scripts/stop.sh    # servisleri durdurur
-./scripts/clean.sh   # ortamı temizler
+./scripts/stop.sh    # konteynerleri ve ağları kaldırır, birimler korunur
+./scripts/clean.sh   # birimleri de siler
 ```
+
+`clean.sh` Caddy'nin yerel CA'sını da siler. Sonraki başlatmada yeni CA üretilir, bu yüzden sertifika client1'e yeniden kopyalanmalıdır. İki betik de `results/` ve `evidence/` altındaki dosyalara dokunmaz.
+
 
 ### Sık karşılaşılan sorunlar
 
