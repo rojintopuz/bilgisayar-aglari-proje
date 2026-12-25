@@ -24,3 +24,6 @@ BA_2026_2027_grup*.zip
 *.qcow2
 *.vdi
 *.vmdk
+
+# Sürekli çalışan collector çıktısı ve deneme koşuları (deney verisi değil)
+results/raw/canli/
