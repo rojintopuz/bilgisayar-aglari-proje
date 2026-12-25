@@ -1,0 +1,17 @@
+# T18 netem | servis=sensor2 profil=P0 arayuz=eth0 hedef=10.77.20.10 zaman=2026-12-25_182202
+## 1) Eski kural siliniyor
+qdisc noqueue 0: root refcnt 2 
+## 2) Önce ping
+--- 10.77.20.10 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 1802ms
+rtt min/avg/max/mdev = 0.047/0.088/0.144/0.024 ms
+## 3) Profil uygulanıyor
+P0: kural eklenmedi (referans)
+## 4) qdisc kaydı
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+## 5) Sonra ping
+--- 10.77.20.10 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 1805ms
+rtt min/avg/max/mdev = 0.032/0.075/0.111/0.026 ms

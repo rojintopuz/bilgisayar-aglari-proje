@@ -1,0 +1,10 @@
+# T20 - MQTT deney modu. scripts/mqtt-deney.sh kullanır, elle açmaya gerek yok.
+# Sensörler ve collector boşta bekler; betik her koşuda onları exec ile çalıştırır.
+# Böylece konteyner yeniden kurulmaz ve netem kuralı koşular boyunca yerinde kalır.
+services:
+  sensor1:
+    command: ["sleep", "infinity"]
+  sensor2:
+    command: ["sleep", "infinity"]
+  collector:
+    command: ["sleep", "infinity"]
