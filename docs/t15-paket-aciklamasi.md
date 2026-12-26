@@ -30,7 +30,7 @@ IP adresi bilinse de Ethernet çerçevesini göndermek için hedefin MAC adresi 
 |---|---|
 | 1 | `client1` sorar: 10.77.10.10 kimde? |
 | 2 | Proxy yanıtlar: 36:1a:a6:77:49:d5 |
-| 18–19 | Yaklaşık 5 saniye sonra proxy aynı şekilde `client1`'in MAC adresini sorar ve yanıt alır (82:92:5d:5d:24:1b) |
+| 18–19 | Yaklaşık 5 saniye sonra proxy, `client1`'in MAC adresini doğrulamak için sorar ve yanıt alır (82:92:5d:5d:24:1b). 1. paketteki soru herkese yayınlanmıştı (broadcast); bu soru ise doğrudan `client1`'in bilinen MAC adresine gönderilir (unicast) |
 
 ## 3. TCP üçlü el sıkışması
 
@@ -44,20 +44,20 @@ IP adresi bilinse de Ethernet çerçevesini göndermek için hedefin MAC adresi 
 
 ## 4. TLS el sıkışması ve HTTPS isteği
 
-El sıkışması TLS 1.3 ile yapılır; bu sürüm aynı proxy için T14 kanıtında `openssl` ile doğrulanmıştır. TLS 1.3'te ServerHello'dan sonraki mesajlar şifrelidir. Bu nedenle 8. paketin ServerHello sonrasındaki bölümü ile sonraki paketlerin içeriği, paket sırası, yönü ve boyutundan çıkarılmıştır.
+El sıkışması TLS 1.3 ile yapılır. Bu, 8. paketteki şifresiz ServerHello mesajından doğrudan okunur: seçilen sürüm TLS 1.3 (0x0304), seçilen şifre takımı `TLS_AES_128_GCM_SHA256` (0x1301). T14 kanıtındaki `openssl` çıktısı da aynı sonucu verir. TLS 1.3'te ServerHello'dan sonraki el sıkışması mesajları şifrelidir. Bu nedenle aşağıda "şifreli" olarak belirtilen kayıtların içeriği, kayıtların sırası, yönü ve boyutundan çıkarılmıştır. ChangeCipherSpec kayıtları şifresizdir; TLS 1.3'te yalnızca eski ağ cihazlarıyla uyumluluk için gönderilir.
 
 | Paket | Yön | Uzunluk (bayt) | Açıklama |
 |---|---|---|---|
 | 6 | client1 → proxy | 1572 | ClientHello: desteklenen şifreler, sunucu adı ve anahtar paylaşımı |
 | 7 | proxy → client1 | 0 | TCP onayı |
-| 8 | proxy → client1 | 2527 | ServerHello, ardından şifreli sertifika, sertifika doğrulama ve Finished mesajları |
+| 8 | proxy → client1 | 2527 | ServerHello ve ChangeCipherSpec; ardından beş şifreli kayıt: EncryptedExtensions (42), Certificate (951), CertificateVerify (96), Finished (53) ve büyük olasılıkla oturum bileti, NewSessionTicket (139). Parantez içindeki sayılar kayıt uzunluğudur (bayt) |
 | 9 | client1 → proxy | 0 | TCP onayı |
-| 10 | client1 → proxy | 64 | İstemcinin Finished mesajı; el sıkışması tamamlanır |
+| 10 | client1 → proxy | 64 | ChangeCipherSpec ve istemcinin şifreli Finished mesajı (53); el sıkışması tamamlanır |
 | 11 | client1 → proxy | 107 | Şifreli HTTP/1.1 isteği (`GET /health`) |
 | 12 | proxy → client1 | 0 | TCP onayı |
 | 13 | proxy → client1 | 287 | Şifreli HTTP yanıtı |
 
-TCP bağlantısı kurulduktan sonra (5. paket) el sıkışmasının tamamlanması (10. paket) yaklaşık 6 ms sürmüştür. İstek `--cacert` ile gönderilmiş, sertifika doğrulanmış ve `app1` örneğinden yanıt alınmıştır. `curl -k` kullanılmamıştır. Dış bağlantı TLS ile korunur; proxy ile uygulamalar arasındaki iç trafik ise HTTP'dir ve şifrelenmez.
+TCP bağlantısı kurulduktan sonra (5. paket) el sıkışmasının tamamlanması (10. paket) yaklaşık 6 ms sürmüştür. İstek, yakalama betiğinde `--cacert` ile gönderilir; `curl -k` kullanılmaz. `curl`, sertifikayı doğrulayamasaydı isteği göndermezdi; 11. pakette isteğin gönderilmesi doğrulamanın başarılı olduğuyla uyumludur. Yanıt şifreli olduğu için durum kodu ve yanıtı veren örnek (app1 veya app2) bu PCAP'ten okunamaz; 200 yanıtı ve örnek kimlikleri T14 kanıtındadır. Dış bağlantı TLS ile korunur; proxy ile uygulamalar arasındaki iç trafik ise HTTP'dir ve şifrelenmez.
 
 ## 5. Bağlantının kapanması
 
