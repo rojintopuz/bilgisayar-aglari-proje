@@ -1,0 +1,95 @@
+=== 2026-12-28T00:57:11+03:00 ===
+Yardımcı imaj: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+
+################ app1 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if13: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.30.21/24 brd 10.77.30.255 scope global eth0
+--- ip route
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.21 
+
+################ app2 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if15: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.30.22/24 brd 10.77.30.255 scope global eth0
+--- ip route
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.22 
+
+################ broker ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if16: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.30.30/24 brd 10.77.30.255 scope global eth0
+3: eth1@if17: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.20.10/24 brd 10.77.20.255 scope global eth1
+--- ip route
+default via 10.77.20.1 dev eth1 
+10.77.20.0/24 dev eth1 scope link  src 10.77.20.10 
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.30 
+
+################ client1 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if18: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.10.21/24 brd 10.77.10.255 scope global eth0
+--- ip route
+default via 10.77.10.1 dev eth0 
+10.77.10.0/24 dev eth0 scope link  src 10.77.10.21 
+
+################ client2 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if14: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.10.22/24 brd 10.77.10.255 scope global eth0
+--- ip route
+default via 10.77.10.1 dev eth0 
+10.77.10.0/24 dev eth0 scope link  src 10.77.10.22 
+
+################ collector ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if22: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.30.40/24 brd 10.77.30.255 scope global eth0
+--- ip route
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.40 
+
+################ proxy ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if19: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.30.10/24 brd 10.77.30.255 scope global eth0
+3: eth1@if20: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.10.10/24 brd 10.77.10.255 scope global eth1
+--- ip route
+default via 10.77.10.1 dev eth1 
+10.77.10.0/24 dev eth1 scope link  src 10.77.10.10 
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.10 
+
+################ sensor1 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if23: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.20.21/24 brd 10.77.20.255 scope global eth0
+--- ip route
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 scope link  src 10.77.20.21 
+
+################ sensor2 ################
+--- ip -4 addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0@if21: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    inet 10.77.20.22/24 brd 10.77.20.255 scope global eth0
+--- ip route
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 scope link  src 10.77.20.22 

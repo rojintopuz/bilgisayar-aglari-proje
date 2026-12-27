@@ -1,0 +1,48 @@
+=== 2026-12-28T00:57:05+03:00 ===
+
+### docker compose ps
+NAME                     IMAGE                                                                                              COMMAND                  SERVICE     CREATED         STATUS         PORTS
+g04-kampus-app1-1        g04-web:1.0                                                                                        "python app.py"          app1        8 seconds ago   Up 8 seconds   8080/tcp
+g04-kampus-app2-1        g04-web:1.0                                                                                        "python app.py"          app2        8 seconds ago   Up 7 seconds   8080/tcp
+g04-kampus-broker-1      eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9   "/docker-entrypoint.…"   broker      8 seconds ago   Up 7 seconds   1883/tcp
+g04-kampus-client1-1     sha256:11088639585566b05b457242a2ea6d882adcb3eda831100f322e15c83e6ffc35                            "sleep infinity"         client1     3 days ago      Up 7 seconds   
+g04-kampus-client2-1     g04-client:1.0                                                                                     "sleep infinity"         client2     8 seconds ago   Up 8 seconds   
+g04-kampus-collector-1   g04-mqtt:1.0                                                                                       "python collector.py"    collector   8 seconds ago   Up 6 seconds   
+g04-kampus-proxy-1       caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0        "caddy run --config …"   proxy       3 days ago      Up 7 seconds   80/tcp, 443/tcp, 2019/tcp, 443/udp
+g04-kampus-sensor1-1     g04-mqtt:1.0                                                                                       "python sensor.py"       sensor1     8 seconds ago   Up 6 seconds   
+g04-kampus-sensor2-1     g04-mqtt:1.0                                                                                       "python sensor.py"       sensor2     8 seconds ago   Up 7 seconds   
+
+### Ağ: g04-kampus_users
+Alt ağ: 10.77.10.0/24 (geçit 10.77.10.1)  internal=false
+  g04-kampus-client2-1  10.77.10.22/24
+  g04-kampus-proxy-1  10.77.10.10/24
+  g04-kampus-client1-1  10.77.10.21/24
+
+
+### Ağ: g04-kampus_devices
+Alt ağ: 10.77.20.0/24 (geçit 10.77.20.1)  internal=false
+  g04-kampus-sensor1-1  10.77.20.21/24
+  g04-kampus-sensor2-1  10.77.20.22/24
+  g04-kampus-broker-1  10.77.20.10/24
+
+
+### Ağ: g04-kampus_backend
+Alt ağ: 10.77.30.0/24 (geçit 10.77.30.1)  internal=true
+  g04-kampus-app2-1  10.77.30.22/24
+  g04-kampus-broker-1  10.77.30.30/24
+  g04-kampus-app1-1  10.77.30.21/24
+  g04-kampus-collector-1  10.77.30.40/24
+  g04-kampus-proxy-1  10.77.30.10/24
+
+
+### Pozitif kontrol 1: proxy -> app1:8080 (bağlanmalı)
+BAGLANDI
+
+### Pozitif kontrol 2: client1 -> proxy 10.77.10.10:443 (bağlanmalı)
+BAGLANDI
+
+### Yasak 1: client1 -> app1 10.77.30.21:8080 (engelli olmalı)
+BASARISIZ: 2 sn içinde cevap yok (timeout)
+
+### Yasak 2: sensor1 -> app1 10.77.30.21:8080 (engelli olmalı)
+BASARISIZ: 2 sn içinde cevap yok (timeout)
