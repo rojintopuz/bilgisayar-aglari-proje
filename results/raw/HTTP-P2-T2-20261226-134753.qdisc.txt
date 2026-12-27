@@ -1,0 +1,1 @@
+qdisc netem 8002: root refcnt 13 limit 1000 delay 50ms loss 1% seed 17139949048446314526
