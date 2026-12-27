@@ -8,7 +8,7 @@ Tek bir Linux makinesinde, Docker Engine ve Docker Compose ile ağları birbirin
 
 Grup numaramız 4 olduğu için her yerde `gXX = g04` kullanılır:
 
-- MQTT konuları: `campus/g04/sensor1/temperature`, `campus/g04/sensor2/...`
+- MQTT konuları: `campus/g04/sensor1/temperature`, `campus/g04/sensor2/occupancy`
 - Proxy takma adı: `portal.g04.test`
 - Teslim paketi: `BA_2026_2027_grup4.zip`
 
@@ -49,34 +49,24 @@ Erişim kuralları: client yalnız proxy'ye TCP 443 ile erişir, app IP adresler
 
 Herkes kendi alanının kodunu, kanıtını, rapor bölümünü ve video kısmını sahiplenir. Ayrıntılı görev listesi (T01–T29) ve günlük plan proje yol haritası belgesinde.
 
-## Yol haritası özeti
-
-| Kilometre taşı | Tarih | Bitti sayılması için |
-|---|---|---|
-| M0 | 13 Ara | Herkesin VM'inde Docker çalışıyor, sürümler kayıtlı; kampüs senaryosu ve iki hipotez yazılı |
-| M1 | 20 Ara | Tek komutla tüm servisler açılıyor; HTTPS `--cacert` ile 200; erişim yasakları ve MQTT yetki testleri kanıtlı; ölçüm ve netem betikleri çalışıyor |
-| M2 | 26 Ara | 900 HTTP isteği, 18 MQTT koşusu, 3 kesinti tekrarı ve en az iki PCAP repoda; temiz kurulum başka makinede denendi; veri donduruldu |
-| M3 | 29 Ara | En az 3 grafik veriden yeniden üretiliyor; rapor v1 hazır; video çekildi |
-| Teslim | 1 Oca | Final kabul kontrolü tamam, ZIP yüklendi |
-
-Tüm iş 30 Aralık'ta biter, 31 Aralık yalnız paketleme ve beklenmeyen sorunlar için tampondur.
-
 ## Klasör yapısı
 
 ```
 .
 ├── README.md             # Bu dosya; son halinde kurulum, çalıştırma, durdurma, temizleme
 ├── compose.yaml          # Tüm servisler ve üç ağ 
+├── compose.deney.yaml    # MQTT deneyleri için ek ayarlar
 ├── .env.example          # Örnek ortam değişkenleri; gerçek .env repoya girmez
 ├── config/               # Caddy, Mosquitto (ACL, TLS) ve diğer servis ayarları
 ├── src/                  # Web uygulaması, sensör ve collector kaynak kodu
 ├── scripts/              # Başlat/durdur/temizle, ağ profili (netem), ölçüm, kesinti ve analiz betikleri
 ├── results/
 │   ├── raw/              # Ham CSV/JSON ölçüm verileri (elle düzenlenmez)
+│   ├── ozet/             # Ham veriden üretilen özet tablolar
 │   └── figures/          # Açıklamalı grafikler
 ├── evidence/             # Kısa PCAP dosyaları, seçilmiş log ve test çıktıları
 ├── docs/                 # Topoloji çizimi, rapor taslakları, notlar
-└── contributions.md      # Kişi bazında katkı ve yapay zekâ kullanım notları (eklenecek)
+└── contributions.md      # Kişi bazında katkı ve yapay zekâ kullanım notları
 ```
 
 ## Kurulum ve çalıştırma
