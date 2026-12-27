@@ -1,0 +1,14 @@
+# T08 - Konu bazlı yetkiler. Burada yazmayan her erişim reddedilir.
+
+# sensor1 yalnız kendi konusuna yazar, hiçbir şey okuyamaz
+user sensor1
+topic write campus/g04/sensor1/temperature
+
+# sensor2 yalnız kendi konusuna yazar, hiçbir şey okuyamaz
+user sensor2
+topic write campus/g04/sensor2/occupancy
+
+# collector iki konuyu yalnız okur, hiçbir konuya yazamaz
+user collector
+topic read campus/g04/sensor1/temperature
+topic read campus/g04/sensor2/occupancy

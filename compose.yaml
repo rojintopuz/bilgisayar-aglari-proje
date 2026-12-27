@@ -1,17 +1,7 @@
 # Akıllı Kampüs Ağı - Grup 4 (g04)
-# İlk iskelet (T05). Yerinde çalışan servisler: proxy (Caddy) ve broker (Mosquitto),
-# ayarları henüz varsayılan. Diğerleri GEÇİCİ yer tutucudur: ağ üyeliğini ve erişim
-# yasaklarını bugünden test edebilmek için python imajıyla ayağa kalkarlar.
-# Her sahip kendi kodu hazır olunca "image + command" satırlarını "build:" ile değiştirir.
+# Tüm servisler gerçek kodla çalışır. Açmak için: scripts/start.sh
 
 name: g04-kampus
-
-x-python-placeholder: &python-placeholder
-  # Sabit sürüm + digest (latest yasak)
-  image: python:3.14.11-slim-trixie@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
-  command: ["sleep", "infinity"]
-  init: true
-  restart: unless-stopped
 
 networks:
   users:
@@ -73,39 +63,77 @@ services:
         ipv4_address: 10.77.30.22
 
   # ---------- IoT katmanı ----------
-  broker:                    # Sahibi: Altyn (T08). mosquitto.conf, ACL ve TLS config/mosquitto/ altına gelecek.
+  broker:                    # Sahibi: Altyn (T08). TLS 8883, anonim kapalı, ACL: config/mosquitto/
     image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
     restart: unless-stopped
-    # Ayarlar hazır olunca açılacak (ana makine portu AÇILMAZ):
-    # volumes:
-    #   - ./config/mosquitto:/mosquitto/config:ro
+    # Ana makine portu AÇILMAZ. secrets/ klasörünü scripts/mqtt-gizli-uret.sh üretir.
+    volumes:
+      - ./config/mosquitto:/mosquitto/config:ro
+      - ./secrets/mqtt/broker:/mosquitto/secrets:ro
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     networks:
       devices:
         ipv4_address: 10.77.20.10
       backend:
         ipv4_address: 10.77.30.30
 
-  sensor1:                   # Sahibi: Altyn (T09). GEÇİCİ yer tutucu.
-    <<: *python-placeholder
+  sensor1:                   # Sahibi: Altyn (T09). Sıcaklık, normal dağılım
+    build: ./src/mqtt
+    image: g04-mqtt:1.0
+    init: true
+    restart: unless-stopped
+    depends_on: [broker]
     hostname: sensor1
     cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
+    environment:
+      SENSOR_ID: sensor1
+      MQTT_TOPIC: campus/g04/sensor1/temperature
+      DAGILIM: normal
+      MQTT_USER: ${MQTT_SENSOR1_USER:-sensor1}
+      MQTT_PASSWORD: ${MQTT_SENSOR1_PASSWORD:-}
+    volumes:
+      - ./secrets/mqtt/istemci:/certs:ro
     networks:
       devices:
         ipv4_address: 10.77.20.21
 
-  sensor2:                   # Sahibi: Altyn (T09). GEÇİCİ yer tutucu.
-    <<: *python-placeholder
+  sensor2:                   # Sahibi: Altyn (T09). Kişi sayısı, Poisson dağılımı
+    build: ./src/mqtt
+    image: g04-mqtt:1.0
+    init: true
+    restart: unless-stopped
+    depends_on: [broker]
     hostname: sensor2
     cap_add: [NET_ADMIN]     # yalnız netem deneyi için (Görev 7)
+    environment:
+      SENSOR_ID: sensor2
+      MQTT_TOPIC: campus/g04/sensor2/occupancy
+      DAGILIM: poisson
+      MQTT_USER: ${MQTT_SENSOR2_USER:-sensor2}
+      MQTT_PASSWORD: ${MQTT_SENSOR2_PASSWORD:-}
+    volumes:
+      - ./secrets/mqtt/istemci:/certs:ro
     networks:
       devices:
         ipv4_address: 10.77.20.22
 
-  collector:                 # Sahibi: Altyn (T10). GEÇİCİ yer tutucu.
-    <<: *python-placeholder
+  collector:                 # Sahibi: Altyn (T10). İki konuyu okur, CSV'ye yazar
+    build: ./src/mqtt
+    image: g04-mqtt:1.0
+    command: ["python", "collector.py"]
+    init: true
+    restart: unless-stopped
+    depends_on: [broker]
     hostname: collector
-    # volumes:
-    #   - ./results/raw:/data
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # CSV'ler ana makinede root'a ait olmasın
+    environment:
+      MQTT_USER: ${MQTT_COLLECTOR_USER:-collector}
+      MQTT_PASSWORD: ${MQTT_COLLECTOR_PASSWORD:-}
+    volumes:
+      - ./secrets/mqtt/istemci:/certs:ro
+      - ./results/raw:/data
     networks:
       backend:
         ipv4_address: 10.77.30.40

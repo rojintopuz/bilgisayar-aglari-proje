@@ -1,0 +1,73 @@
+T13 MQTT yetki testleri - Grup 4 - 2026-12-25T18:19:38+03:00
+
+### 0. Broker ana makineye port açmıyor, yalnız 8883 dinliyor
+yayınlanan port: {}
+2026-12-25T15:02:49: Opening ipv4 listen socket on port 8883.
+2026-12-25T15:02:49: Opening ipv6 listen socket on port 8883.
+
+### 1. Pozitif: 60 sn normal veri akışı
+60 sn içinde CSV'ye eklenen: sensor1=60 sensor2=60 (beklenen: yaklaşık 60)
+canli,campus/g04/sensor2/occupancy,sensor2,209,2026-12-25T15:20:36.773677+00:00,2026-12-25T15:20:36.775231+00:00,17,1,0
+canli,campus/g04/sensor1/temperature,sensor1,209,2026-12-25T15:20:36.773744+00:00,2026-12-25T15:20:36.775791+00:00,22.31,1,0
+canli,campus/g04/sensor2/occupancy,sensor2,210,2026-12-25T15:20:37.773172+00:00,2026-12-25T15:20:37.774790+00:00,17,1,0
+canli,campus/g04/sensor1/temperature,sensor1,210,2026-12-25T15:20:37.773801+00:00,2026-12-25T15:20:37.775354+00:00,21.08,1,0
+SONUÇ: GEÇTİ
+
+### 2. Anonim bağlantı reddedilir
+[sensor1] $ mosquitto_pub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -t campus/g04/sensor1/temperature -m x
+Connection error: Not authorized
+Error: A network protocol error occurred when communicating with the broker.
+SONUÇ: GEÇTİ
+
+### 3. Yanlış parola reddedilir
+[sensor1] $ mosquitto_pub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -u sensor1 -P yanlis-parola -t campus/g04/sensor1/temperature -m x
+Connection error: Not authorized
+Error: A network protocol error occurred when communicating with the broker.
+SONUÇ: GEÇTİ
+
+### 4. sensor1 başka konuya (sensor2) yazamaz
+[sensor1] $ mosquitto_pub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -u "$MQTT_USER" -P "$MQTT_PASSWORD" -i t13-s1 -q 1 -t campus/g04/sensor2/occupancy -m T13-YASAK
+Warning: Publish 1 failed: Not authorized.
+SONUÇ: GEÇTİ
+
+### 5. collector yayın yapamaz
+[collector] $ mosquitto_pub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -u "$MQTT_USER" -P "$MQTT_PASSWORD" -i t13-col -q 1 -t campus/g04/sensor1/temperature -m T13-YASAK
+Warning: Publish 1 failed: Not authorized.
+SONUÇ: GEÇTİ
+
+### 6. sensor1 sensor2'nin verisini okuyamaz (5 sn dinle, mesaj gelmemeli)
+[sensor1] $ mosquitto_sub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -u "$MQTT_USER" -P "$MQTT_PASSWORD" -i t13-oku -t campus/g04/sensor2/occupancy -d -W 5 > /tmp/t13; echo "SUBACK=$(grep -c "received SUBACK" /tmp/t13) mesaj=$(grep -c "received PUBLISH" /tmp/t13)"
+Timed out
+SUBACK=1 mesaj=0
+SONUÇ: GEÇTİ
+
+### 7. Kontrol: collector aynı konuyu okuyabilir (5 sn)
+[collector] $ mosquitto_sub -h broker -p 8883 -V 5 --cafile /certs/ca.crt -u "$MQTT_USER" -P "$MQTT_PASSWORD" -i t13-oku2 -t campus/g04/sensor2/occupancy -d -W 5 > /tmp/t13; echo "SUBACK=$(grep -c "received SUBACK" /tmp/t13) mesaj=$(grep -c "received PUBLISH" /tmp/t13)"
+Timed out
+SUBACK=1 mesaj=5
+SONUÇ: GEÇTİ
+
+### 8. Şifresiz 1883 kapalı
+[sensor1] $ mosquitto_pub -h broker -p 1883 -V 5 -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t campus/g04/sensor1/temperature -m x
+Error: Connection refused
+SONUÇ: GEÇTİ
+
+### 9a. TLS: broker sertifikası bizim CA ile doğrulanır
+[sensor1] $ python -c 'import socket,ssl,sys; c=ssl.create_default_context(cafile=sys.argv[1] if len(sys.argv)>1 else None); print(c.wrap_socket(socket.create_connection(("broker",8883),5),server_hostname="broker").version(), "dogrulandi")' /certs/ca.crt 2>&1 | tail -n 1
+TLSv1.3 dogrulandi
+SONUÇ: GEÇTİ
+
+### 9b. TLS: bizim CA verilmezse doğrulama başarısız olur
+[sensor1] $ python -c 'import socket,ssl,sys; c=ssl.create_default_context(cafile=sys.argv[1] if len(sys.argv)>1 else None); print(c.wrap_socket(socket.create_connection(("broker",8883),5),server_hostname="broker").version(), "dogrulandi")' 2>&1 | tail -n 1
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1087)
+SONUÇ: GEÇTİ
+
+### 10. Reddedilen yazmalar collector'a ulaşmadı ve broker loguna düştü
+2026-12-25T15:20:38: Client auto-127BA841-BE9B-9F5C-F2BA-4D34788ED4CA disconnected, not authorised.
+2026-12-25T15:20:38: Client auto-B1DFF571-143D-7978-D1F4-5F1C90259147 disconnected, not authorised.
+2026-12-25T15:20:38: Denied PUBLISH from t13-s1 (d0, q1, r0, m1, 'campus/g04/sensor2/occupancy', ... (9 bytes))
+2026-12-25T15:20:38: Denied PUBLISH from t13-col (d0, q1, r0, m1, 'campus/g04/sensor1/temperature', ... (9 bytes))
+reddedilen yazma=2 (beklenen 2), collector'a sızan=0 (beklenen 0)
+SONUÇ: GEÇTİ
+
+GENEL SONUÇ: TÜM TESTLER GEÇTİ
