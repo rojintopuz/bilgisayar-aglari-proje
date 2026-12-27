@@ -137,6 +137,54 @@ docker compose exec -T client1 sh < scripts/t14-tls-kaniti.sh
 
 CA ile yapılan istekler başarılı olmalı. CA verilmeyen negatif testin hata vermesi (çıkış kodu 60) beklenen sonuçtur.
 
+<!-- Bu bölüm README.md içinde "### 4. Durdur ve temizle" başlığının hemen ÖNCESİNE yapıştırılır. -->
+
+### Deneyleri yeniden çalıştırma
+
+Tüm komutlar repo kök klasöründe ve servisler açıkken çalışır. Her koşu yeni bir
+deney kimliğiyle `results/raw/` altına yazılır; eski dosyaların üzerine yazılmaz.
+
+**HTTP (Görev 7, 900 ölçüm isteği):** önce profil uygulanır, sonra üç tekrar ölçülür.
+
+```bash
+for p in P0 P1 P2; do
+  ./scripts/netem.sh client1 $p          # eski kuralı siler, yenisini ekler, qdisc ve ping kaydeder
+  for t in 1 2 3; do python3 scripts/olcum_http.py --profil $p --tekrar $t; done
+done
+./scripts/netem.sh client1 P0            # profil temizliği
+```
+
+**MQTT (18 koşu):** betik netem'i sensörlere kendisi uygular ve her koşuyu ayrı kaydeder.
+
+```bash
+./scripts/mqtt-deney.sh P0 P1 P2         # yaklaşık 45 dk
+```
+
+Collector'ın ham çıktısı `results/raw/mqtt/` altındadır (asıl ham veri; koşu listesi
+`results/raw/mqtt/kosular.csv`). Analiz için her koşu `scripts/olcum_mqtt.py` ile deney
+kimliği, profil, QoS ve tekrar bilgisi eklenerek `results/raw/MQTT-*.csv` dosyasına
+dönüştürülür. Mesajlar aynıdır, yalnız biçim farklıdır.
+
+```bash
+python3 scripts/olcum_mqtt.py --girdi results/raw/mqtt/<koşu>.csv --profil P0 --qos 0 --tekrar 1
+```
+
+**Kesinti (Görev 8):**
+
+```bash
+for t in 1 2 3; do python3 scripts/kesinti_deneyi.py --tekrar $t; done
+```
+
+**Analiz ve grafikler:** özet tablolar `results/ozet/`, grafikler `results/figures/` altına yeniden üretilir.
+
+```bash
+sudo apt install python3-matplotlib      # veya: pip install matplotlib
+python3 scripts/analiz.py
+```
+
+**Kanıt betikleri:** `./scripts/ag-kaniti.sh` ve `./scripts/ip-kaniti.sh` (Görev 2),
+`./scripts/t13-mqtt-yetki.sh` (Görev 5), `./scripts/t15_capture.sh` (Görev 3).
+
 ### 4. Durdur ve temizle
 
 ```bash
