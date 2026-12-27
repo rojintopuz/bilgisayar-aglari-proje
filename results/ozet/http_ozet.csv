@@ -1,0 +1,4 @@
+profil,tekrar_sayisi,basari_orani_ort,basari_orani_min,basari_orani_maks,medyan_ms_ort,medyan_ms_min,medyan_ms_maks,p95_ms_ort,p95_ms_min,p95_ms_maks
+P0,3,100.0,100.0,100.0,8.838,8.682,9.075,11.755,11.094,12.591
+P1,3,100.0,100.0,100.0,165.382,165.069,165.567,169.507,168.714,170.012
+P2,3,100.0,100.0,100.0,165.199,164.842,165.806,211.234,171.113,232.182

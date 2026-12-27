@@ -1,0 +1,5 @@
+DESTEKLENDI   | H1a kesintide basari orani en az %95 | en dusuk %100.0
+DESTEKLENDI   | H1b app1 en gec 10 sn icinde geri doner | sn: 1.0, 3.0, 2.0
+DESTEKLENDI   | H2a P1 medyani P0'dan en az 50 ms uzun | fark 156.5 ms
+DESTEKLENDI   | H2b P2'nin p95'i P1'den yuksek | P1 169.5 ms, P2 211.2 ms
+DESTEKLENDI   | H2c P2 basari orani %99'un ustunde | %100.0
