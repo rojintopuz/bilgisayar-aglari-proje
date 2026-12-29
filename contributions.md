@@ -81,8 +81,7 @@ kontrol ettiği. Kodu teslim eden kişi savunmada açıklayabilmelidir.
 | Elif | | |
 | Altyn | | |
 | Büşra | | |
-| Eylem | | |
-
+| Eylem | `scripts/olcum_http.py`, `scripts/olcum_mqtt.py`, `scripts/analiz.py`, `results/figures/` | Ölçüm ve analiz kodları yapay zeka desteği alındı. Grafikler kendi ölçüm verilerimiz kullanılarak bu kodlarla hazırlandı. |
 ## Video bağlantısı
 
 (eklenecek)
