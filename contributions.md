@@ -82,8 +82,7 @@ kontrol ettiği. Kodu teslim eden kişi savunmada açıklayabilmelidir.
 | Altyn | `config/mosquitto/`, `src/mqtt/`, `compose.deney.yaml`, `compose.yaml` MQTT servisleri, `scripts/mqtt-gizli-uret.sh`, `mqtt-deney.sh`, `t13-mqtt-yetki.sh`, `start.sh` düzeltmesi | Kod Claude ile yazıldı. T13 testlerini ve 18 MQTT koşusunu kendi sanal makinemde çalıştırdım. |
 | Altyn | `docs/mqtt-guvenlik.md`, raporun 5. bölümü | Metin taslağı Claude ile hazırlandı. |
 | Büşra | | |
-| Eylem | | |
-
+| Eylem | `scripts/olcum_http.py`, `scripts/olcum_mqtt.py`, `scripts/analiz.py`, `results/figures/` | Ölçüm ve analiz kodları yapay zeka desteği alındı. Grafikler kendi ölçüm verilerimiz kullanılarak bu kodlarla hazırlandı. |
 ## Video bağlantısı
 
 (eklenecek)
