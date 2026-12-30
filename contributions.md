@@ -79,7 +79,8 @@ kontrol ettiği. Kodu teslim eden kişi savunmada açıklayabilmelidir.
 | Rojin | `compose.yaml` ilk iskeleti, `scripts/start.sh`, `ag-kaniti.sh`, `ip-kaniti.sh` | Taslak kod yapay zekâ desteğiyle hazırlandı. Betikleri kendi makinemde çalıştırıp çıktıları kontrol ettim. |
 | Rojin | `README.md`, `docs/ip-plani.md`, `docs/topoloji.md`, `contributions.md`, rapor iskeleti | Metin taslağı ve düzenleme desteği alındı. |
 | Elif | | |
-| Altyn | | |
+| Altyn | `config/mosquitto/`, `src/mqtt/`, `compose.deney.yaml`, `compose.yaml` MQTT servisleri, `scripts/mqtt-gizli-uret.sh`, `mqtt-deney.sh`, `t13-mqtt-yetki.sh`, `start.sh` düzeltmesi | Kod Claude ile yazıldı. T13 testlerini ve 18 MQTT koşusunu kendi sanal makinemde çalıştırdım. |
+| Altyn | `docs/mqtt-guvenlik.md`, raporun 5. bölümü | Metin taslağı Claude ile hazırlandı. |
 | Büşra | | |
 | Eylem | | |
 
