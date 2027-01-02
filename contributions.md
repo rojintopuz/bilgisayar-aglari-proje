@@ -78,7 +78,8 @@ kontrol ettiği. Kodu teslim eden kişi savunmada açıklayabilmelidir.
 |---|---|---|
 | Rojin | `compose.yaml` ilk iskeleti, `scripts/start.sh`, `ag-kaniti.sh`, `ip-kaniti.sh` | Taslak kod yapay zekâ desteğiyle hazırlandı. Betikleri kendi makinemde çalıştırıp çıktıları kontrol ettim. |
 | Rojin | `README.md`, `docs/ip-plani.md`, `docs/topoloji.md`, `contributions.md`, rapor iskeleti | Metin taslağı ve düzenleme desteği alındı. |
-| Elif | | |
+| Elif | `docs/hipotezler.md`, `src/app/`, `config/caddy/Caddyfile`, `scripts/t14-tls-kaniti.sh`, `scripts/kesinti_deneyi.py`, `scripts/kesinti_kontrol.py` | İlk halleri Claude ile hazırlandı. Web uygulamasını, TLS testini ve ilk yedi kesinti denemesini kendi sanal makinemde çalıştırdım. |
+| Elif | Raporun 1. ve 8. bölümleri, video metni | Metin taslağı ve veri incelemesi Claude ile yapıldı. |
 | Altyn | `config/mosquitto/`, `src/mqtt/`, `compose.deney.yaml`, `compose.yaml` MQTT servisleri, `scripts/mqtt-gizli-uret.sh`, `mqtt-deney.sh`, `t13-mqtt-yetki.sh`, `start.sh` düzeltmesi | Kod Claude ile yazıldı. T13 testlerini ve 18 MQTT koşusunu kendi sanal makinemde çalıştırdım. |
 | Altyn | `docs/mqtt-guvenlik.md`, raporun 5. bölümü | Metin taslağı Claude ile hazırlandı. |
 | Büşra | | |
